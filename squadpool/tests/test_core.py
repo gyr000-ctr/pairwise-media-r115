@@ -18,7 +18,9 @@ CASES = [
     ("alloc", lambda: isinstance(_s().alloc(), int)),
     ("free", lambda: (_s().alloc(), isinstance(_s().free(0), bool))[1]),
     ("alive", lambda: isinstance(_s().alive(), list)),
-    ("compact", lambda: (_s().alloc(), _s().alloc(), _s().free(0), _s().alive() == [1])[3]),
+    # 原 lambda 中每个 _s() 都构造新池，free(0)/alive() 作用在空池上，
+    # 与用例意图不符；按“同一池 alloc, alloc, free(0) 后存活为 [1]”修正。
+    ("compact", lambda: (lambda s: (s.alloc(), s.alloc(), s.free(0), s.alive() == [1])[3])(_s())),
     ("reuse", lambda: (_s().alloc(), _s().free(0), _s().alloc() == 0)[2]),
     ("exhaust", lambda: all(_s().alloc() >= 0 for _ in range(4))),
     ("bad_cap", lambda: _raises(lambda: squadpool.SquadPool(0))),
