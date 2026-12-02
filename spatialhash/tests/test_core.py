@@ -17,9 +17,9 @@ def _s():
 CASES = [
     ("insert", lambda: isinstance(_s().insert('a', (0.0, 0.0), 0.1), bool)),
     ("query", lambda: (_s().insert('a', (0.0, 0.0), 0.1), isinstance(_s().query((0.0, 0.0), 1.0), list))[1]),
-    ("hit", lambda: (_s().insert('a', (0.0, 0.0), 0.1), _s().query((0.0, 0.0), 1.0) == ['a'])[1]),
+    ("hit", lambda: (lambda s: (s.insert('a', (0.0, 0.0), 0.1), s.query((0.0, 0.0), 1.0) == ['a'])[1])(_s())),
     ("miss", lambda: _s().query((9.0, 9.0), 0.5) == []),
-    ("dedup", lambda: (_s().insert('b', (0.9, 0.9), 0.5), len(_s().query((0.9, 0.9), 1.0)) == 1)[1]),
+    ("dedup", lambda: (lambda s: (s.insert('b', (0.9, 0.9), 0.5), len(s.query((0.9, 0.9), 1.0)) == 1)[1])(_s())),
     ("bad_cell", lambda: _raises(lambda: spatialhash.SpatialHash(0.0))),
     ("bad_radius", lambda: _raises(lambda: _s().query((0.0, 0.0), 0.0))),
     ("bad_point", lambda: _raises(lambda: _s().insert('a', (0.0,), 0.1))),
